@@ -66,6 +66,7 @@ const JobManagement = lazy(() => import('./pages/private/admin/JobManagement'))
 const SkillManagement = lazy(() => import('./pages/private/admin/SkillManagement'))
 const DepartmentManagement = lazy(() => import('./pages/private/admin/DepartmentManagement'))
 const SubAdminManagement = lazy(() => import('./pages/private/admin/SubAdminManagement'))
+const SubscriptionManagement = lazy(() => import('./pages/private/admin/SubscriptionManagement'))
 
 
 // Auth Wrappers
@@ -78,6 +79,7 @@ import { connectSocket, disconnectSocket } from './utils/socket'
 import socket from './utils/socket'
 import { authSlice } from './redux/slices/authSlice'
 import VerificationOverlay from './components/VerificationOverlay'
+import SubscriptionGate from './components/SubscriptionGate'
 
 function App() {
     const dispatch = useDispatch()
@@ -116,6 +118,7 @@ function App() {
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <Toaster position="top-center" reverseOrder={false} />
             <VerificationOverlay />
+            <SubscriptionGate />
             <Suspense fallback={<PageLoader />}>
                 <Routes>
                     {/* Main App Routes */}
@@ -192,6 +195,7 @@ function App() {
                         <Route path="/admin/skills" element={<SkillManagement />} />
                         <Route path="/admin/departments" element={<DepartmentManagement />} />
                         <Route path="/admin/sub-admins" element={<SubAdminManagement />} />
+                        <Route path="/admin/subscriptions" element={<SubscriptionManagement />} />
                     </Route>
 
                     {/* Admin Auth Routes (Secure) */}

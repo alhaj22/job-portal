@@ -11,7 +11,8 @@ import {
     Menu,
     X,
     Bell,
-    Settings2
+    Settings2,
+    Crown
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSelector, useDispatch } from 'react-redux'
@@ -29,6 +30,7 @@ const navLinks = [
     { path: '/admin/sub-admins', label: 'Sub Admins', icon: ShieldCheck },
     { path: '/admin/departments', label: 'Departments', icon: Settings2 },
     { path: '/admin/skills', label: 'Skills', icon: ShieldCheck },
+    { path: '/admin/subscriptions', label: 'Subscriptions', icon: Crown },
 ]
 
 const AdminLayout = ({ children, title = 'Admin Panel' }) => {

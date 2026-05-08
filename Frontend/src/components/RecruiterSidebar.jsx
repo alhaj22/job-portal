@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, PlusCircle, Briefcase, Users, Calendar, LogOut, User, X, MessageSquare } from 'lucide-react'
+import { PlusCircle, Briefcase, User, LogOut, X, MessageSquare, Crown } from 'lucide-react'
 import { toast } from 'react-hot-toast'
+import { useSelector } from 'react-redux'
 import api from '../utils/api'
 import logo from '../assets/logo.png'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -17,10 +18,13 @@ const RecruiterSidebar = ({ isOpen, setIsOpen }) => {
         return () => window.removeEventListener('resize', handleResize)
     }, [])
 
+    const { status: subStatus } = useSelector(s => s.subscription)
+    const isPremium = subStatus === 'ACTIVE'
+
     const navLinks = [
-        { path: '/recruiter/post-job', label: 'Post Job', icon: <PlusCircle size={20} /> },
-        { path: '/recruiter/manage-jobs', label: 'Manage Jobs', icon: <Briefcase size={20} /> },
-        { path: '/recruiter/profile', label: 'Profile', icon: <User size={20} /> },
+        { path: '/recruiter/post-job', label: 'Post Job', icon: <PlusCircle size={20} />, premium: true },
+        { path: '/recruiter/manage-jobs', label: 'Manage Jobs', icon: <Briefcase size={20} />, premium: true },
+        { path: '/recruiter/profile', label: 'Profile', icon: <User size={20} />, premium: false },
     ]
 
     const handleLogout = async () => {
@@ -80,14 +84,15 @@ const RecruiterSidebar = ({ isOpen, setIsOpen }) => {
                         <ul className="space-y-1">
                             {navLinks.map((link) => {
                                 const isActive = location.pathname.startsWith(link.path)
+                                const locked = link.premium && !isPremium
                                 return (
                                     <li key={link.path}>
                                         <Link
                                             to={link.path}
                                             onClick={() => isMobile && setIsOpen(false)}
                                             className={`group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 relative ${
-                                                isActive 
-                                                    ? 'bg-[#f97316] text-white shadow-lg shadow-orange-500/30' 
+                                                isActive
+                                                    ? 'bg-[#f97316] text-white shadow-lg shadow-orange-500/30'
                                                     : 'text-blue-200 hover:bg-white/10 hover:text-white'
                                             }`}
                                         >
@@ -95,7 +100,13 @@ const RecruiterSidebar = ({ isOpen, setIsOpen }) => {
                                                 {React.cloneElement(link.icon, { size: 19 })}
                                             </div>
                                             <span className="text-sm font-medium">{link.label}</span>
-                                            {isActive && (
+                                            {locked && (
+                                                <span className="ml-auto flex items-center gap-1 bg-yellow-400/20 text-yellow-300 rounded-lg px-1.5 py-0.5">
+                                                    <Crown size={10} />
+                                                    <span className="text-[9px] font-black uppercase tracking-wider">Pro</span>
+                                                </span>
+                                            )}
+                                            {!locked && isActive && (
                                                 <motion.div
                                                     layoutId="recruiterActiveIndicator"
                                                     className="absolute right-3"

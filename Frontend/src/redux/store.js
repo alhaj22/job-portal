@@ -5,6 +5,7 @@ import recruiterProfileReducer from './slices/recruiterProfileSlice';
 import jobReducer from './slices/jobSlice';
 import applicationReducer from './slices/applicationSlice';
 import savedJobReducer from './slices/savedJobSlice';
+import subscriptionReducer from './slices/subscriptionSlice';
 
 import dashboardReducer from './slices/dashboardSlice';
 import metaReducer from './slices/metaSlice';
@@ -17,6 +18,7 @@ export const store = configureStore({
     job: jobReducer,
     application: applicationReducer,
     savedJob: savedJobReducer,
+    subscription: subscriptionReducer,
 
     dashboard: dashboardReducer,
     meta: metaReducer,

@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import DashboardLayout from '../../components/DashboardLayout'
-import { FileText, Bookmark, Eye, Phone, TrendingUp, ArrowRight, Star, Clock, Briefcase, MapPin, ShieldAlert, MessageSquare } from 'lucide-react'
+import { FileText, Bookmark, Eye, Phone, TrendingUp, ArrowRight, Star, Clock, Briefcase, MapPin, Crown, MessageSquare } from 'lucide-react'
 import { fetchCandidateStats } from '../../redux/actions/dashboardActions'
 import { getMySavedJobs } from '../../redux/actions/savedJobActions'
 import { motion } from 'framer-motion'
@@ -15,18 +15,19 @@ const DashboardPage = () => {
     const { candidateStats, loading } = useSelector((state) => state.dashboard)
     const { savedJobs = [] } = useSelector((state) => state.savedJob)
     const { user } = useSelector((state) => state.auth)
+    const { status: subStatus } = useSelector((state) => state.subscription)
     const { stats, recentApplications } = candidateStats
 
     const fetchStatus = React.useRef(false)
     useEffect(() => {
         if (!fetchStatus.current) {
             dispatch(fetchCandidateStats())
-            if (user?.isVerified) {
+            if (subStatus === 'ACTIVE') {
                 dispatch(getMySavedJobs())
             }
             fetchStatus.current = true
         }
-    }, [dispatch, user])
+    }, [dispatch, subStatus])
 
     const statCards = [
         {
@@ -149,25 +150,23 @@ const DashboardPage = () => {
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
                     {/* ── Saved Jobs ── */}
                     <div className="xl:col-span-2 space-y-8">
-                        {!user?.isVerified ? (
+                        {subStatus !== 'ACTIVE' ? (
                             <motion.div 
                                 variants={itemVariants}
-                                className="bg-white rounded-[2.5rem] p-12 shadow-sm border border-gray-100 text-center space-y-8"
+                                className="bg-white rounded-[2.5rem] p-12 shadow-sm border border-gray-100 text-center space-y-6"
                             >
-                                <div className="w-20 h-20 bg-rose-50 rounded-[2rem] flex items-center justify-center text-rose-500 mx-auto shadow-inner">
-                                    <ShieldAlert size={40} />
+                                <div className="w-20 h-20 bg-blue-50 rounded-[2rem] flex items-center justify-center text-[#1a3c8f] mx-auto">
+                                    <Crown size={40} />
                                 </div>
-                                <div className="max-w-md mx-auto space-y-4">
-                                    <h3 className="text-2xl font-black text-gray-900 tracking-tight">Account Verification Pending</h3>
-                                    <p className="text-gray-500 font-medium">Your account is waiting for administrator verification. Please contact support to activate your dashboard features.</p>
-                                    <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                                        <a href="https://wa.me/91XXXXXXXXXX" target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-2 py-4 bg-[#25D366] text-white rounded-2xl font-black uppercase tracking-widest text-[10px]">
-                                            <MessageSquare size={16} /> WhatsApp
-                                        </a>
-                                        <a href="tel:+91XXXXXXXXXX" className="flex-1 flex items-center justify-center gap-2 py-4 bg-[#1a3c8f] text-white rounded-2xl font-black uppercase tracking-widest text-[10px]">
-                                            <Phone size={16} /> Call Now
-                                        </a>
-                                    </div>
+                                <div className="max-w-md mx-auto space-y-3">
+                                    <h3 className="text-2xl font-black text-gray-900 tracking-tight">
+                                        {subStatus === 'PENDING' ? 'Subscription Pending' : subStatus === 'EXPIRED' ? 'Subscription Expired' : 'Premium Required'}
+                                    </h3>
+                                    <p className="text-gray-500 font-medium">
+                                        {subStatus === 'PENDING'
+                                            ? 'Your request is pending. Admin will generate your OTP shortly.'
+                                            : 'Activate a subscription plan to access saved jobs and other premium features.'}
+                                    </p>
                                 </div>
                             </motion.div>
                         ) : (

@@ -16,6 +16,8 @@ import applicationRoutes from './modules/job/routes/application.routes'
 import savedJobRoutes from './modules/job/routes/savedJob.routes'
 
 import contactRoutes from './modules/contact/routes/contact.routes'
+import subscriptionRoutes from './modules/subscription/routes/subscription.routes'
+import adminSubscriptionRoutes from './modules/subscription/routes/adminSubscription.routes'
 import path from 'path'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
@@ -96,6 +98,7 @@ app.use('/api/recruiter', recruiterAuthRoutes)
 app.use('/api/auth/admin', adminAuthRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/admin', adminManagementRoutes)
+app.use('/api/admin-subscriptions', adminSubscriptionRoutes)
 app.use('/api/users', googleAuthRoutes) // For Frontend API
 
 app.use('/api/jobs', jobRoutes)
@@ -103,6 +106,7 @@ app.use('/api/applications', applicationRoutes)
 app.use('/api/saved-jobs', savedJobRoutes)
 
 app.use('/api/contact', contactRoutes)
+app.use('/api/subscription', subscriptionRoutes)
 app.use('/users', googleAuthRoutes)     // For Google Console Redirect
 
 // Test route

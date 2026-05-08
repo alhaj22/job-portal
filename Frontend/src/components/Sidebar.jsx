@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Search, FileText, User, LogOut, Menu, X, MessageSquare } from 'lucide-react'
+import { Search, FileText, User, LogOut, X, MessageSquare, Lock, Crown } from 'lucide-react'
 import { toast } from 'react-hot-toast'
+import { useSelector } from 'react-redux'
 import api from '../utils/api'
 import logo from '../assets/logo.png'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -17,10 +18,13 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         return () => window.removeEventListener('resize', handleResize)
     }, [])
 
+    const { status: subStatus } = useSelector(s => s.subscription)
+    const isPremium = subStatus === 'ACTIVE'
+
     const navLinks = [
-        { path: '/jobs', label: 'Search Jobs', icon: <Search size={20} /> },
-        { path: '/saved', label: 'Saved Jobs', icon: <FileText size={20} /> },
-        { path: '/profile', label: 'Profile', icon: <User size={20} /> },
+        { path: '/jobs', label: 'Search Jobs', icon: <Search size={20} />, premium: true },
+        { path: '/saved', label: 'Saved Jobs', icon: <FileText size={20} />, premium: true },
+        { path: '/profile', label: 'Profile', icon: <User size={20} />, premium: false },
     ]
 
     const handleLogout = async () => {
@@ -80,32 +84,39 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                         <ul className="space-y-1">
                             {navLinks.map((link) => {
                                 const isActive = location.pathname.startsWith(link.path)
+                                const locked = link.premium && !isPremium
                                 return (
                                     <li key={link.path}>
                                         <Link
                                             to={link.path}
                                             onClick={() => isMobile && setIsOpen(false)}
-                                        className={`group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 relative ${
-                                            isActive 
-                                                ? 'bg-[#f97316] text-white shadow-lg shadow-orange-500/30' 
-                                                : 'text-blue-200 hover:bg-white/10 hover:text-white'
-                                        }`}
-                                    >
-                                        <div className="shrink-0">
-                                            {React.cloneElement(link.icon, { size: 19 })}
-                                        </div>
-                                        <span className="text-sm font-medium">{link.label}</span>
-                                        {isActive && (
-                                            <motion.div
-                                                layoutId="activeIndicator"
-                                                className="absolute right-3"
-                                                initial={{ opacity: 0 }}
-                                                animate={{ opacity: 1 }}
-                                            >
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                                            </motion.div>
-                                        )}
-                                    </Link>
+                                            className={`group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 relative ${
+                                                isActive
+                                                    ? 'bg-[#f97316] text-white shadow-lg shadow-orange-500/30'
+                                                    : 'text-blue-200 hover:bg-white/10 hover:text-white'
+                                            }`}
+                                        >
+                                            <div className="shrink-0">
+                                                {React.cloneElement(link.icon, { size: 19 })}
+                                            </div>
+                                            <span className="text-sm font-medium">{link.label}</span>
+                                            {locked && (
+                                                <span className="ml-auto flex items-center gap-1 bg-yellow-400/20 text-yellow-300 rounded-lg px-1.5 py-0.5">
+                                                    <Crown size={10} />
+                                                    <span className="text-[9px] font-black uppercase tracking-wider">Pro</span>
+                                                </span>
+                                            )}
+                                            {!locked && isActive && (
+                                                <motion.div
+                                                    layoutId="activeIndicator"
+                                                    className="absolute right-3"
+                                                    initial={{ opacity: 0 }}
+                                                    animate={{ opacity: 1 }}
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                                </motion.div>
+                                            )}
+                                        </Link>
                                     </li>
                                 )
                             })}

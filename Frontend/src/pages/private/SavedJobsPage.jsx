@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import DashboardLayout from '../../components/DashboardLayout'
-import { Eye, Briefcase, MapPin, Calendar, Search, Trash2, ExternalLink, Bookmark, ShieldAlert } from 'lucide-react'
+import { Eye, Briefcase, MapPin, Calendar, Search, Trash2, ExternalLink } from 'lucide-react'
 import { getMySavedJobs, toggleSaveJob } from '../../redux/actions/savedJobActions'
 import Pagination from '../../components/common/Pagination'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMountTimer } from '../../hooks/useMountTimer'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import LockedPanel from '../../components/subscription/LockedPanel'
 
 const SavedJobsPage = () => {
     useMountTimer('SavedJobsPage')
@@ -20,10 +21,8 @@ const SavedJobsPage = () => {
     const [itemsPerPage, setItemsPerPage] = useState(10)
 
     useEffect(() => {
-        if (user?.isVerified) {
-            dispatch(getMySavedJobs(currentPage, itemsPerPage))
-        }
-    }, [dispatch, currentPage, itemsPerPage, user])
+        dispatch(getMySavedJobs(currentPage, itemsPerPage))
+    }, [dispatch, currentPage, itemsPerPage])
 
     const handlePageChange = (page) => {
         setCurrentPage(page)
@@ -58,7 +57,7 @@ const SavedJobsPage = () => {
 
     return (
         <DashboardLayout>
-            <div className="max-w-6xl mx-auto space-y-10 pb-20">
+            <LockedPanel featureName="Saved Jobs">
                 {/* ── Page Header ── */}
                 <div className="relative overflow-hidden rounded-[2.5rem] bg-white p-8 md:p-12 shadow-xl shadow-blue-900/5 border border-gray-50">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full -mr-32 -mt-32 opacity-40 blur-3xl"></div>
@@ -102,20 +101,6 @@ const SavedJobsPage = () => {
                             <div key={i} className="h-64 bg-gray-100 rounded-[2.5rem] animate-pulse" />
                         ))}
                     </div>
-                ) : (!user?.isVerified) ? (
-                    <motion.div 
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="bg-white p-24 rounded-[3.5rem] border border-dashed border-gray-200 text-center space-y-8 shadow-sm"
-                    >
-                        <div className="w-24 h-24 bg-rose-50 rounded-full flex items-center justify-center mx-auto text-rose-500 shadow-inner">
-                            <ShieldAlert size={40} />
-                        </div>
-                        <div className="max-w-md mx-auto space-y-2">
-                            <h3 className="text-2xl font-black text-gray-900 tracking-tight">Verification Required</h3>
-                            <p className="text-gray-500 font-medium">Please contact admin to verify your account and view your saved jobs.</p>
-                        </div>
-                    </motion.div>
                 ) : filteredJobs.length === 0 ? (
                     <motion.div 
                         initial={{ opacity: 0, scale: 0.95 }}
@@ -228,7 +213,7 @@ const SavedJobsPage = () => {
                         />
                     </>
                 )}
-            </div>
+            </LockedPanel>
         </DashboardLayout>
     )
 }

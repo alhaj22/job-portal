@@ -43,12 +43,11 @@ export const signup = async (req: Request, res: Response) => {
             }
         })
 
-        // Send Email (Mocked)
-        // await sendOtpEmail(email, otp) // OTP will be provided by Admin
+        await sendOtpEmail(email, otp)
 
         res.status(201).json({
             success: true,
-            message: 'User registered successfully. Please contact the administrator to receive your account verification OTP.',
+            message: 'User registered successfully. Please check your email for the verification OTP.',
             user: {
                 id: candidate.id,
                 email: candidate.email,

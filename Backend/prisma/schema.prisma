@@ -297,3 +297,45 @@ model SavedJob {
   @@index([candidateId])
   @@index([createdAt])
 }
+
+enum SubscriptionPlan {
+  ONE_MONTH
+  THREE_MONTHS
+  SIX_MONTHS
+  ONE_YEAR
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  REJECTED
+}
+
+model Subscription {
+  id          String             @id @default(uuid())
+  userId      String
+  userRole    UserRole
+  plan        SubscriptionPlan
+  status      SubscriptionStatus @default(PENDING)
+  requestedAt DateTime           @default(now())
+  activatedAt DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  otp         SubscriptionOtp?
+
+  @@index([userId])
+  @@index([status])
+}
+
+model SubscriptionOtp {
+  id             String       @id @default(uuid())
+  subscriptionId String       @unique
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  code           String
+  used           Boolean      @default(false)
+  expiresAt      DateTime
+  createdAt      DateTime     @default(now())
+}
